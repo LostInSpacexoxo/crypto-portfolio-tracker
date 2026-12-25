@@ -510,3 +510,74 @@ footer {
     gap: 20px;
   }
 }
+
+/* Phone layout: tables become stacked rows so no column is hidden behind horizontal scrolling. */
+@media (max-width: 640px) {
+  .assets-table,
+  .balances-table,
+  .history-table {
+    white-space: normal;
+  }
+  .assets-table thead,
+  .balances-table thead,
+  .history-table thead {
+    display: none;
+  }
+  .assets-table tbody tr,
+  .balances-table tbody tr,
+  .history-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #edf0ea;
+  }
+  .assets-table tbody tr:last-child,
+  .balances-table tbody tr:last-child,
+  .history-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .assets-table tbody th,
+  .assets-table tbody td,
+  .balances-table tbody th,
+  .balances-table tbody td,
+  .history-table tbody th,
+  .history-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+    border: 0;
+    text-align: left;
+  }
+  .assets-table tbody td::before,
+  .balances-table tbody td::before,
+  .balances-table tbody th::before,
+  .history-table tbody td::before,
+  .history-table tbody th::before {
+    content: attr(data-label);
+    color: #627064;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    align-self: center;
+  }
+  .assets-table tbody tr > th:first-child,
+  .balances-table tbody tr > td:first-child,
+  .history-table tbody td.date {
+    grid-column: 1 / -1;
+    font-weight: 650;
+  }
+  .assets-table tbody td,
+  .balances-table tbody td:not(:first-child),
+  .balances-table tbody th,
+  .history-table tbody td:not(.date),
+  .history-table tbody th {
+    grid-column: 1 / -1;
+  }
+  .history-table td small {
+    display: inline;
+    margin-left: 6px;
+  }
+}
