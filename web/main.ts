@@ -16,7 +16,15 @@ const money = (s: string | null) =>
   s === null
     ? "Unpriced"
     : "$" + new Decimal(s).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const name = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const displayNames: Record<string, string> = {
+  okx: "OKX",
+  kucoin: "KuCoin",
+  gate: "Gate.io",
+  bitmart: "BitMart",
+  htx: "HTX",
+};
+const name = (s: string) =>
+  escape(displayNames[s] ?? s.charAt(0).toUpperCase() + s.slice(1));
 let portfolio: Portfolio;
 let page = 1;
 let filter = "all";
@@ -25,6 +33,7 @@ const notices = (items: string[]) =>
   items.map((v) => `<p class="notice">${escape(v)}</p>`).join("");
 function render() {
   const p = portfolio;
+  const unconfigured = p.exchanges.filter((e) => e.status === "not-configured");
   const history = p.history.filter(
     (t) => filter === "all" || t.exchange === filter,
   );
@@ -54,11 +63,14 @@ function render() {
       </section>
       <div class="valuation-note">${notices(p.warnings)}</div>
       <section aria-labelledby="exchanges-heading"><div class="section-title"><h2 id="exchanges-heading">Exchanges</h2><span>Accounts & connection status</span></div><div class="exchange-grid">${p.exchanges
+        .filter((e) => e.status !== "not-configured")
         .map(
           (e) => `
-        <article class="exchange ${e.status === "blocked" || e.status === "error" ? "failed" : ""}"><div class="exchange-title"><h3>${name(e.id)}</h3><span class="badge ${e.status}">${escape(e.status.replace("-", " "))}</span></div><p class="exchange-total">${e.status === "blocked" || e.status === "not-configured" || (e.status === "error" && !e.balances.length) ? "Unavailable" : money(p.exchangeTotals[e.id] ?? "0")}</p><p class="permission ${e.permission.status}">Permissions: ${escape(e.permission.status)}</p>${e.error ? `<p class="error" role="alert">${escape(e.error)}</p>` : ""}${notices(e.permission.warnings)}<details><summary>Coverage & notices (${e.warnings.length})</summary>${notices(e.warnings)}</details></article>`,
+        <article class="exchange ${e.status === "blocked" || e.status === "error" ? "failed" : ""}"><div class="exchange-title"><h3>${name(e.id)}</h3><span class="badge ${e.status}">${escape(e.status.replace("-", " "))}</span></div><p class="exchange-total">${e.status === "blocked" || (e.status === "error" && !e.balances.length) ? "Unavailable" : money(p.exchangeTotals[e.id] ?? "0")}</p><p class="permission ${e.permission.status}">Permissions: ${escape(e.permission.status)}</p>${e.error ? `<p class="error" role="alert">${escape(e.error)}</p>` : ""}${notices(e.permission.warnings)}<details><summary>Coverage & notices (${e.warnings.length})</summary>${notices(e.warnings)}</details></article>`,
         )
-        .join("")}</div></section>
+        .join(
+          "",
+        )}</div>${unconfigured.length ? `<details class="unconfigured"><summary>Not configured (${unconfigured.length})</summary><ul>${unconfigured.map((e) => `<li><strong>${name(e.id)}</strong>${notices(e.warnings)}</li>`).join("")}</ul></details>` : ""}</section>
       <section aria-labelledby="assets-heading"><div class="section-title"><h2 id="assets-heading">Assets</h2><span>Combined across accounts</span></div><div class="table-wrap"><table class="assets-table"><thead><tr><th>Asset</th><th class="numeric">Quantity</th><th class="numeric">Price · USD</th><th class="numeric">Value · USD</th><th class="numeric">Allocation</th></tr></thead><tbody>${p.holdings.map((h) => `<tr><th>${escape(h.asset)}</th><td class="numeric" data-label="Quantity">${escape(h.amount)}</td><td class="numeric" data-label="Price · USD" title="${escape(h.priceSource ?? "No price available")}">${money(h.priceUsd)}</td><td class="numeric" data-label="Value · USD">${money(h.valueUsd)}</td><td class="numeric" data-label="Allocation">${h.valueUsd === null ? "—" : Number(h.allocation).toFixed(1) + "%"}</td></tr>`).join("") || '<tr><td colspan="5" class="empty">No holdings returned. Configure read-only keys in the local .env file, then restart the server.</td></tr>'}</tbody></table></div>
       <details class="account-details"><summary>Balances by exchange and account</summary><div class="table-wrap"><table class="balances-table"><thead><tr><th>Exchange</th><th>Account</th><th>Asset</th><th class="numeric">Quantity</th><th class="numeric">Value · USD</th></tr></thead><tbody>${p.balances.map((b) => `<tr><td data-label="Exchange">${name(b.exchange)}</td><td data-label="Account">${escape(b.account)}</td><th data-label="Asset">${escape(b.asset)}</th><td class="numeric" data-label="Quantity">${escape(b.amount)}</td><td class="numeric" data-label="Value · USD">${money(b.valueUsd)}</td></tr>`).join("")}</tbody></table></div></details>
       <details class="account-details"><summary>Price sources and assumptions</summary>${p.holdings.map((h) => `<p class="notice"><strong>${escape(h.asset)}</strong>: ${escape(h.priceSource ?? "No public price path; excluded from totals.")}</p>`).join("")}</details></section>

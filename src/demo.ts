@@ -10,7 +10,7 @@ export function examplePortfolio() {
   ): ExchangeData => ({
     ...empty(id),
     permission: {
-      status: "verified",
+      status: id === "hyperliquid" ? "public-address-only" : "verified",
       warnings: ["Example permissions. No account is connected."],
     },
     balances: rows.map(([asset, amount, account]) => ({
@@ -38,6 +38,14 @@ export function examplePortfolio() {
       ["DOGE", "1500", "Spot"],
       ["DEMOCOIN", "25", "Spot / S"],
     ]),
+    make("okx", [["USDC", "125", "Funding"]]),
+    make("bitget", [["BTC", "0.013", "Unified"]]),
+    make("kucoin", [["ETH", "0.2", "Spot"]]),
+    make("coinbase", [["USD", "350", "Spot"]]),
+    make("gate", [["SOL", "3", "Spot"]]),
+    make("bitmart", [["USDT", "75", "Spot"]]),
+    make("htx", [["ETH", "0.07", "Spot"]]),
+    make("hyperliquid", [["USDC", "88", "Spot"]]),
   ];
   exchanges[0].prices = [
     {
@@ -72,13 +80,20 @@ export function examplePortfolio() {
     },
   ];
   for (let i = 0; i < 36; i++) {
-    const e = exchanges[i % 3];
+    const e = exchanges[i % exchanges.length];
     e.history.push({
       id: `example-${i}`,
       exchange: e.id,
       account: "Spot",
       time: new Date(now - i * 86400000).toISOString(),
-      kind: i % 3 === 0 ? "deposit" : i % 3 === 1 ? "trade" : "withdrawal",
+      kind:
+        e.id === "coinbase"
+          ? "trade"
+          : i % 3 === 0
+            ? "deposit"
+            : i % 3 === 1
+              ? "trade"
+              : "withdrawal",
       asset: i % 2 ? "ETH" : "BTC",
       amount: i % 2 ? "0.1" : "0.005",
       side: i % 3 === 1 ? "buy" : undefined,

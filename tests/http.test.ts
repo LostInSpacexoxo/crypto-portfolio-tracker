@@ -5,6 +5,7 @@ import { get } from "node:http";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import { createApp } from "../src/http.js";
+import { exchangeIds, type ExchangeData } from "../src/core/types.js";
 import { examplePortfolio } from "../src/demo.js";
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -39,7 +40,11 @@ describe("local HTTP API", () => {
     expect(snapshot.headers.get("cache-control")).toBe("no-store");
     const p = await snapshot.json();
     expect(p.example).toBe(true);
-    expect(p.exchanges).toHaveLength(3);
+    expect(p.exchanges.map((e: ExchangeData) => e.id)).toEqual(exchangeIds);
+    for (const e of p.exchanges as ExchangeData[]) {
+      expect(e.balances.length).toBeGreaterThan(0);
+      expect(e.history.length).toBeGreaterThan(0);
+    }
     const history = await (await fetch(`${base}/api/history?page=1`)).json();
     expect(history.items.length).toBe(36);
     expect(history.total).toBe(36);
