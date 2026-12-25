@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+dist-demo/
+.env
+.env.*
+!.env.example
+coverage/
+screenshots-review/
+*.log
+
+.local-git/
