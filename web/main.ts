@@ -20,7 +20,6 @@ const displayNames: Record<string, string> = {
   okx: "OKX",
   kucoin: "KuCoin",
   gate: "Gate.io",
-  bitmart: "BitMart",
   htx: "HTX",
 };
 const name = (s: string) =>

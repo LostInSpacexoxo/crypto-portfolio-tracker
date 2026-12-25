@@ -11,12 +11,11 @@ const requiredExchanges = new Set([
   "kucoin",
   "coinbase",
   "gate",
-  "bitmart",
   "htx",
   "hyperliquid",
 ]);
 const exchangeHost =
-  /(?:^|[^a-z0-9])(?:[a-z0-9-]+\.)*(?:(?:binance|bybit|kraken|okx|okcoin|bitget|kucoin|coinbase|gate|gateio|gateapi|bitmart|htx|huobi|hbdm|btcgateway|hyperliquid|hyperliquid-testnet)\.(?:com|us|eu|net|io|ws|pro|xyz)|binance\.vision)\b/i;
+  /(?:^|[^a-z0-9])(?:[a-z0-9-]+\.)*(?:(?:binance|bybit|kraken|okx|okcoin|bitget|kucoin|coinbase|gate|gateio|gateapi|htx|huobi|hbdm|btcgateway|hyperliquid|hyperliquid-testnet)\.(?:com|us|eu|net|io|ws|pro|xyz)|binance\.vision)\b/i;
 const credentialField =
   /_API_(?:SECRET|KEY|PASSPHRASE|MEMO)|COINBASE_(?:KEY_NAME|PRIVATE_KEY)|HYPERLIQUID_ADDRESS|BEGIN [\w ]*PRIVATE KEY/i;
 async function asset(url, file) {
@@ -83,5 +82,5 @@ if (requiredExchanges.size)
   );
 if (!htmlCount) throw new Error("Demo HTML missing");
 console.log(
-  "Demo check passed: all eleven exchanges, relative assets, no key fields or exchange endpoints.",
+  "Demo check passed: all ten exchanges, relative assets, no key fields or exchange endpoints.",
 );

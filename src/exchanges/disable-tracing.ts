@@ -6,7 +6,6 @@ for (const flag of [
   "KUCOINTRACE",
   "CBTRACE",
   "GATETRACE",
-  "BITMARTTRACE",
   "HTXTRACE",
 ])
   delete process.env[flag];

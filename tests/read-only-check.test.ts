@@ -19,7 +19,7 @@ it("permits only direct SDK reads from the exchange-specific allowlist", async (
     };
     expect(await check("c.getAccounts();")).toBe(0);
     for (const body of [
-      "c.getSpotWalletBalanceV1();",
+      "c.getSpotAccounts();",
       'c["getAccounts"]();',
       'this["client"].getAccounts();',
       "const alias = this.client; alias.getAccounts();",

@@ -22,13 +22,6 @@ const methods = {
     "getDepositRecords",
     "getWithdrawRecords",
   ],
-  bitmart: [
-    "getAccountInfoV1",
-    "getSpotWalletBalanceV1",
-    "getSpotTickersV3",
-    "getSpotAccountTradesV4",
-    "getDepositWithdrawHistoryV2",
-  ],
   bybit: [
     "getQueryApiKey",
     "getWalletBalance",

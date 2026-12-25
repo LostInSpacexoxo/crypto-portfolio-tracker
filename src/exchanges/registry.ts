@@ -7,7 +7,6 @@ import { RestClientV3 as Bitget } from "bitget-api";
 import { SpotClient as Kucoin } from "kucoin-api";
 import { CBAdvancedTradeClient } from "coinbase-api";
 import { RestClient as Gate } from "gateio-api";
-import { RestClient as Bitmart } from "bitmart-api";
 import { SpotClient as Htx } from "@siebly/htx-api";
 import { RestClient as Hyperliquid } from "@siebly/hyperliquid-api";
 import {
@@ -25,7 +24,6 @@ import { BitgetAdapter } from "./bitget.js";
 import { KucoinAdapter } from "./kucoin.js";
 import { CoinbaseAdapter } from "./coinbase.js";
 import { GateAdapter } from "./gate.js";
-import { BitmartAdapter } from "./bitmart.js";
 import { HtxAdapter } from "./htx.js";
 import { HyperliquidAdapter } from "./hyperliquid.js";
 
@@ -83,11 +81,6 @@ export const registry: Record<ExchangeId, Entry> = {
     fields: keyPair,
     create: (apiKey, apiSecret) =>
       new GateAdapter(new Gate({ apiKey, apiSecret }, http), apiKey),
-  },
-  bitmart: {
-    fields: [...keyPair, "API_MEMO"],
-    create: (apiKey, apiSecret, apiMemo) =>
-      new BitmartAdapter(new Bitmart({ apiKey, apiSecret, apiMemo }, http)),
   },
   htx: {
     fields: keyPair,

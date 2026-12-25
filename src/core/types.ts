@@ -7,7 +7,6 @@ export const exchangeIds = [
   "kucoin",
   "coinbase",
   "gate",
-  "bitmart",
   "htx",
   "hyperliquid",
 ] as const;

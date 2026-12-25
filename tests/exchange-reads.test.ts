@@ -6,7 +6,6 @@ import { BitgetAdapter } from "../src/exchanges/bitget.js";
 import { KucoinAdapter } from "../src/exchanges/kucoin.js";
 import { CoinbaseAdapter } from "../src/exchanges/coinbase.js";
 import { GateAdapter } from "../src/exchanges/gate.js";
-import { BitmartAdapter } from "../src/exchanges/bitmart.js";
 import { HtxAdapter } from "../src/exchanges/htx.js";
 import { HyperliquidAdapter } from "../src/exchanges/hyperliquid.js";
 import { now, options } from "./fixtures.js";
@@ -230,55 +229,6 @@ function gate() {
     value: "20",
   };
 }
-function bitmart() {
-  const result = (v: unknown) => wrapped(1000, v);
-  const grant = (permissions: string[]) => ({
-    success: true,
-    data: {
-      api_keys: [
-        { is_current: false, permissions: ["withdraw"] },
-        { is_current: true, permissions },
-      ],
-    },
-  });
-  const c = {
-    getAccountInfoV1: mock(grant(["read_only"])),
-    getSpotWalletBalanceV1: mock(
-      result({ wallet: [{ id: "BTC", available: "1.5", frozen: "0.5" }] }),
-    ),
-    getSpotTickersV3: mock(result([["BTC_USDT", "10"]])),
-    getSpotAccountTradesV4: mock(
-      result([{ ...commonTrade, symbol: "BTC_USDT", createTime: now }]),
-    ),
-    getDepositWithdrawHistoryV2: mock(
-      result({
-        records: [
-          {
-            deposit_id: "in",
-            withdraw_id: "out",
-            currency: "USDT",
-            apply_time: now,
-            arrival_amount: "4",
-            status: 3,
-          },
-        ],
-      }),
-    ),
-  };
-  return {
-    c,
-    adapter: new BitmartAdapter(c),
-    check: permission(
-      c.getAccountInfoV1,
-      ["spot_trade", "withdraw", "transfer"].map((v) =>
-        grant(["read_only", v]),
-      ),
-    ),
-    balances: c.getSpotWalletBalanceV1,
-    prices: c.getSpotTickersV3,
-    value: "20",
-  };
-}
 function htx() {
   const result = (data: unknown) => ({ status: "ok", data });
   const grant = (permission: string) =>
@@ -361,7 +311,7 @@ function hyperliquid() {
   };
 }
 
-const privateFixtures = { okx, bitget, kucoin, coinbase, gate, bitmart, htx };
+const privateFixtures = { okx, bitget, kucoin, coinbase, gate, htx };
 for (const [id, fixture] of Object.entries({
   ...privateFixtures,
   hyperliquid,
@@ -530,24 +480,6 @@ it("uses Gate seconds and offsets for full funding pages", async () => {
     offset: 100,
   });
   expect(data.warnings.join(" ")).toContain("page limit");
-});
-it("uses BitMart millisecond time bounds and separate funding streams", async () => {
-  const { c, adapter } = bitmart();
-  c.getSpotAccountTradesV4.mockResolvedValue(
-    wrapped(1000, Array(100).fill({ ...commonTrade, createTime: now - 5 })),
-  );
-  await adapter.load(options);
-  expect(c.getSpotAccountTradesV4.mock.calls[1][0].endTime).toBe(now - 5);
-  expect(
-    c.getDepositWithdrawHistoryV2.mock.calls.map((args) => args[0]),
-  ).toEqual(
-    ["deposit", "withdraw"].map((operation_type) => ({
-      operation_type,
-      startTime: now - DAY,
-      endTime: now,
-      N: 100,
-    })),
-  );
 });
 it("bounds HTX match windows and reads funding pages by ID", async () => {
   const { c, adapter } = htx();

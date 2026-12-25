@@ -15,7 +15,6 @@ const clients = vi.hoisted(() => ({
   kucoin: vi.fn(),
   coinbase: vi.fn(),
   gate: vi.fn(),
-  bitmart: vi.fn(),
   htx: vi.fn(),
   hyperliquid: vi.fn(),
 }));
@@ -27,7 +26,6 @@ vi.mock("bitget-api", () => ({ RestClientV3: clients.bitget }));
 vi.mock("kucoin-api", () => ({ SpotClient: clients.kucoin }));
 vi.mock("coinbase-api", () => ({ CBAdvancedTradeClient: clients.coinbase }));
 vi.mock("gateio-api", () => ({ RestClient: clients.gate }));
-vi.mock("bitmart-api", () => ({ RestClient: clients.bitmart }));
 vi.mock("@siebly/htx-api", () => ({ SpotClient: clients.htx }));
 vi.mock("@siebly/hyperliquid-api", () => ({ RestClient: clients.hyperliquid }));
 
@@ -36,7 +34,6 @@ const env: Record<string, string> = {
   COINBASE_KEY_NAME: "fixture-name",
   COINBASE_PRIVATE_KEY: "line-one\\nline-two",
   HYPERLIQUID_ADDRESS: address,
-  BITMART_API_MEMO: "fixture-memo",
 };
 for (const id of [
   "binance",
@@ -46,7 +43,6 @@ for (const id of [
   "bitget",
   "kucoin",
   "gate",
-  "bitmart",
   "htx",
 ]) {
   env[id.toUpperCase() + "_API_KEY"] = "fixture-key";
@@ -60,9 +56,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 describe("local exchange registry", () => {
-  it("reports all eleven empty configurations without constructing clients", () => {
+  it("reports all ten empty configurations without constructing clients", () => {
     const result = configuredAdapters({});
     expect(result.adapters).toEqual([]);
+    expect(result.unavailable).toHaveLength(10);
     expect(result.unavailable.map((r) => r.id)).toEqual(exchangeIds);
     for (const r of result.unavailable) {
       expect(r.status).toBe("not-configured");
@@ -72,7 +69,7 @@ describe("local exchange registry", () => {
   });
   it.each(Object.keys(env))("names the missing local field %s", (field) => {
     const result = configuredAdapters({ ...env, [field]: "  " });
-    expect(result.adapters).toHaveLength(10);
+    expect(result.adapters).toHaveLength(9);
     expect(result.unavailable).toHaveLength(1);
     expect(result.unavailable[0]).toMatchObject({
       status: "not-configured",
@@ -100,10 +97,6 @@ describe("local exchange registry", () => {
       );
     expect(clients.kucoin).toHaveBeenCalledWith(
       { ...auth, apiPassphrase: "fixture-pass" },
-      http,
-    );
-    expect(clients.bitmart).toHaveBeenCalledWith(
-      { ...auth, apiMemo: "fixture-memo" },
       http,
     );
     expect(clients.coinbase).toHaveBeenCalledWith(
@@ -153,13 +146,13 @@ describe("project .env", () => {
         join(dir, ".env"),
         "COINBASE_KEY_NAME=local-name\nCOINBASE_PRIVATE_KEY=" +
           value +
-          "\nPORT=9999\nBITMART_API_MEMO=keep\\ntext\n",
+          "\nPORT=9999\nHTX_API_SECRET=keep\\ntext\n",
       );
       const config = readConfig(dir);
       expect(config.local).toMatchObject({
         COINBASE_KEY_NAME: "local-name",
         COINBASE_PRIVATE_KEY: "line-one\nline-two",
-        BITMART_API_MEMO: "keep\\ntext",
+        HTX_API_SECRET: "keep\\ntext",
       });
       expect(config.local.HTX_API_KEY).toBeUndefined();
       expect(config.port).toBe(8888);

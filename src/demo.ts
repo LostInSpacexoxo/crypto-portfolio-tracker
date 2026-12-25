@@ -43,7 +43,6 @@ export function examplePortfolio() {
     make("kucoin", [["ETH", "0.2", "Spot"]]),
     make("coinbase", [["USD", "350", "Spot"]]),
     make("gate", [["SOL", "3", "Spot"]]),
-    make("bitmart", [["USDT", "75", "Spot"]]),
     make("htx", [["ETH", "0.07", "Spot"]]),
     make("hyperliquid", [["USDC", "88", "Spot"]]),
   ];

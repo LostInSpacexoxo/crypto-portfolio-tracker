@@ -1,6 +1,6 @@
 # crypto-portfolio-tracker
 
-A self-hosted, read-only view of crypto holdings on Binance, Bybit, Kraken, OKX, Bitget, KuCoin, Coinbase, Gate.io, BitMart, HTX and Hyperliquid. It shows combined and per-exchange balances, estimated USD value, allocation and recent transaction history. The browser has no key fields or trading controls. Credentials stay on the local server.
+A self-hosted, read-only view of crypto holdings on Binance, Bybit, Kraken, OKX, Bitget, KuCoin, Coinbase, Gate.io, HTX and Hyperliquid. It shows combined and per-exchange balances, estimated USD value, allocation and recent transaction history. The browser has no key fields or trading controls. Credentials stay on the local server.
 
 Written from scratch and licensed under MIT. The idea was inspired by Pécule; no Pécule code, text or design was used.
 
@@ -48,7 +48,6 @@ Use a separate key for this app. Keep your secret private and apply IP restricti
 | KuCoin | `KUCOIN_API_KEY`, `KUCOIN_API_SECRET`, `KUCOIN_API_PASSPHRASE` | Select **General** only. The API key info check rejects Spot, Margin, Futures, Earn, transfer and withdrawal grants. |
 | Coinbase | `COINBASE_KEY_NAME`, `COINBASE_PRIVATE_KEY` | Enter the full CDP key name and its PEM signing key. Select **View** only. `can_view` must be true and both `can_trade` and `can_transfer` must be false. |
 | Gate.io | `GATE_API_KEY`, `GATE_API_SECRET` | Use read-only spot and wallet access. The main-account key list must identify the exact key and report `read_only: true` for every grant. A masked key or unavailable list leaves permissions unverified. |
-| BitMart | `BITMART_API_KEY`, `BITMART_API_SECRET`, `BITMART_API_MEMO` | Use read-only access and the memo associated with that key. The account info check reads `permissions` on the single `is_current` entry. Trading, withdrawal and transfer grants block access. |
 | HTX | `HTX_API_KEY`, `HTX_API_SECRET` | Select **Read** only. The UID and API key queries check for `readOnly` on the matching key. Trade, withdraw and transfer block access. A masked key or unavailable lookup leaves permissions unverified. |
 | Hyperliquid | `HYPERLIQUID_ADDRESS` | Enter a public wallet address (0x and 40 hex digits). The status is **public-address-only**. This integration never needs a private key. |
 
@@ -68,11 +67,8 @@ Permission checks happen before private balance/history reads. A key identified 
 | KuCoin | Main and trade accounts | Fills for detected spot symbols in the latest seven days. The symbol cap and sold or delisted assets can limit coverage. Deposits and withdrawals use numbered pages. |
 | Coinbase | Advanced Trade available and held balances | Cursor-paginated fills. Advanced Trade exposes no deposit or withdrawal history method. |
 | Gate.io | Available and locked spot balances | Personal spot trades, wallet deposits and withdrawals, with page and offset limits. |
-| BitMart | Available and frozen spot balances | Spot fills and separate deposit and withdrawal queries. Full pages use time boundaries. Equal timestamps can limit completeness. |
 | HTX | Working spot accounts, including frozen balances | Match results in windows of up to 48 hours over the latest 120 days. Deposits and withdrawals use descending IDs. |
 | Hyperliquid | Spot clearinghouse and separate default-DEX perp equity where applicable | Spot metadata maps indexed markets to mid prices. Unified and portfolio-margin collateral counts once. Fills and non-funding ledger events use time pagination, including deposits, withdrawals and transfers with an identifiable asset amount. The venue retains at most 10,000 fills. Ledger summaries without a single asset amount, staking balances and additional DEX equity are excluded. |
-
-**BitMart availability.** The npm deprecation notice for `bitmart-api@2.5.1` says the SDK is no longer maintained and BitMart announced a planned orderly shutdown by **January 31, 2027**. Service availability may change before that date. [Package notice](https://www.npmjs.com/package/bitmart-api/v/2.5.1)
 
 Optional funding accounts, history streams and public prices can fail without hiding successfully loaded balances. An account-balance failure produces a per-exchange error. Errors are fixed, sanitised messages; raw SDK responses and exception details are never sent to the browser or logged. Addresses, account identifiers and raw permission responses are not part of the output.
 
