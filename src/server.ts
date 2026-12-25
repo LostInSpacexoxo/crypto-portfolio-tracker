@@ -7,9 +7,6 @@ import type { Portfolio } from "./core/types.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 async function main() {
   const config = readConfig(root);
-  // SDK trace modes print signed request data and must never be enabled here.
-  delete process.env.BYBITTRACE;
-  delete process.env.KRAKENTRACE;
   let load: () => Promise<Portfolio>;
   if (config.demo) load = async () => examplePortfolio();
   else {
