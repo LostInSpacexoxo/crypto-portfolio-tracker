@@ -10,3 +10,5 @@ screenshots-review/
 *.log
 
 .local-git/
+
+.npm-cache/
