@@ -73,7 +73,7 @@ export async function guarded(
   if (data.permission.status === "blocked") {
     data.status = "blocked";
     data.error =
-      "READ-ONLY KEY REQUIRED. This key permits writes. Create a new read-only key.";
+      "READ-ONLY KEY REQUIRED. Create a key with read access only.";
     return data;
   }
   try {

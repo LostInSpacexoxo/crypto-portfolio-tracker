@@ -16,8 +16,25 @@ The following inventory describes the installed TypeScript declarations and the 
 | Coinbase · coinbase-api 1.6.0 | CDP key name and signing PEM. getApiKeyPermissions requires can_view with can_trade and can_transfer disabled. | getAccounts (available plus held, cursor), getPublicProducts (spot), getFills (cursor). Advanced Trade exposes no deposit or withdrawal history method. |
 | Gate.io · gateio-api 1.9.0 | Key and secret. getAccountMainKeys lists main-account key grants. An exact key match with exclusively read_only grants verifies access. Masked or missing matches remain unverified. | getSpotAccounts, getSpotTicker, getSpotTradingHistory (account trades, page), getDepositRecords and getWithdrawalRecords (offset). |
 | BitMart · bitmart-api 2.5.1 | Key, secret, memo. getAccountInfoV1 checks permissions on the is_current row. | getSpotWalletBalanceV1, getSpotTickersV3, getSpotAccountTradesV4 (POST query), getDepositWithdrawHistoryV2 (deposit and withdraw records). Bounded time queries can omit ties on full pages. The npm deprecation notice says SDK maintenance ended and BitMart announced an orderly shutdown planned by January 31, 2027. |
-| HTX · @siebly/htx-api 1.2.1 | Key and secret. getSubUserApiKey queries own or sub-user key information. Verify readOnly on the matching accessKey. | getAccounts, getAccountBalance (spot), getTickers, getMatchResults (48-hour windows, ID cursor, up to 120 days), getDepositWithdrawHistory (descending ID). |
-| Hyperliquid · @siebly/hyperliquid-api 1.2.0 | Public-address-only. Accept a 0x-prefixed 40-hex-digit wallet address. | Public info queries getSpotBalances, getUserAbstraction, getPerpAccountSummary (separate default DEX equity only), getSpotMetadata, getAllMids, getUserFillsByTime and getUserNonFundingLedgerUpdates. Only deposit/withdraw ledger events enter funding history. Time pagination, at most 2,000 rows per response and 10,000 retained fills. |
+| HTX · @siebly/htx-api 1.2.1 | Key and secret. getUserUid supplies the UID for getSubUserApiKey, which queries own or sub-user key information. Verify readOnly on the matching accessKey. | getAccounts, getAccountBalance (spot), getTickers, getMatchResults (48-hour windows, ID cursor, up to 120 days), getDepositWithdrawHistory (descending ID). |
+| Hyperliquid · @siebly/hyperliquid-api 1.2.0 | Public-address-only. Accept a 0x-prefixed 40-hex-digit wallet address. | Public info queries getSpotBalances, getUserAbstraction, getPerpAccountSummary (separate default DEX equity only), getSpotMetadata, getAllMids, getUserFillsByTime and getUserNonFundingLedgerUpdates. Deposit/withdraw ledger events enter funding history. Other single-asset ledger changes retain their event type. Time pagination, at most 2,000 rows per response and 10,000 retained fills. |
+
+### HTTP route inventory
+
+All routes below use GET unless marked POST. Paths share the prefix in their row.
+
+| Exchange | Prefix | Routes |
+| --- | --- | --- |
+| OKX | `/api/v5/` | `account/config`, `account/balance`, `asset/balances`, `market/tickers`, `trade/fills-history`, `asset/deposit-history`, `asset/withdrawal-history` |
+| Bitget | `/api/v3/` | `account/info`, `account/assets`, `account/funding-assets`, `market/tickers`, `trade/fills`, `account/deposit-records`, `account/withdrawal-records` |
+| KuCoin | `/api/v1/` | `user/api-key`, `accounts`, `market/allTickers`, `hf/fills`, `deposits`, `withdrawals` |
+| Coinbase | `/api/v3/brokerage/` | `key_permissions`, `accounts`, `market/products`, `orders/historical/fills` |
+| Gate.io | `/api/v4/` | `account/main_keys`, `spot/accounts`, `spot/tickers`, `spot/my_trades`, `wallet/deposits`, `wallet/withdrawals` |
+| BitMart | `/` | `uapi-key/v1/account/info`, `spot/v1/wallet`, `spot/quotation/v3/tickers`, POST `spot/v4/query/trades`, `account/v2/deposit-withdraw/history` |
+| HTX | `/` | `v2/user/uid`, `v2/user/api-key`, `v1/account/accounts`, `v1/account/accounts/{accountId}/balance`, `market/tickers`, `v1/order/matchresults`, `v1/query/deposit-withdraw` |
+| Hyperliquid | `/` | POST `info` with `spotClearinghouseState`, `userAbstraction`, `clearinghouseState`, `spotMeta`, `allMids`, `userFillsByTime` or `userNonFundingLedgerUpdates` |
+
+BitMart's V2 funding request declaration labels the optional times in snake case. Its compiled client forwards the parameters unchanged. Use the camel-case wire names documented for the HTTP endpoint. [BitMart spot reference](https://developer-pro.bitmart.com/en/spot/#get-deposit-and-withdraw-history-keyed)
 
 The registry declares required local fields per exchange and instantiates a client only for a complete set. Read only the project .env for credentials. Parse quoted multiline values and expand literal backslash-n only in the Coinbase PEM. Use the SDK default hosts, 10-second HTTP timeout, zero redirects and disable SDK request tracing before import.
 

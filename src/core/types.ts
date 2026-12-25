@@ -1,4 +1,17 @@
-export type ExchangeId = "binance" | "bybit" | "kraken";
+export const exchangeIds = [
+  "binance",
+  "bybit",
+  "kraken",
+  "okx",
+  "bitget",
+  "kucoin",
+  "coinbase",
+  "gate",
+  "bitmart",
+  "htx",
+  "hyperliquid",
+] as const;
+export type ExchangeId = (typeof exchangeIds)[number];
 export interface Balance {
   exchange: ExchangeId;
   account: string;
@@ -29,7 +42,7 @@ export interface PricePair {
   source: string;
 }
 export interface Permission {
-  status: "verified" | "unverified" | "blocked";
+  status: "verified" | "unverified" | "blocked" | "public-address-only";
   warnings: string[];
 }
 export interface ExchangeData {

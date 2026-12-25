@@ -53,3 +53,19 @@ export function krakenPermissions(p: { permissions: string[] }): Permission {
       : [],
   );
 }
+
+export function scopePermissions(
+  scopes: unknown,
+  readable: string[],
+  writable: RegExp,
+): Permission {
+  const values = typeof scopes === "string" ? scopes.split(",") : scopes;
+  if (!Array.isArray(values)) throw new Error("Missing permission data");
+  const names = values.map((value: unknown) =>
+    typeof value === "string" ? value.trim().toLowerCase() : "",
+  );
+  if (names.some((name) => writable.test(name))) return result(true);
+  if (!names.length || !names.every((name) => readable.includes(name)))
+    throw new Error("Unrecognised permission data");
+  return result(false);
+}
